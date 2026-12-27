@@ -5,4 +5,18 @@
     <string name="menu_ler">Consultar dados</string>
     <string name="menu_editar">Gravar, alterar ou excluir dados</string>
     <string name="menu_empresas">Empresas</string>
+    <string name="funcionarios">Funcionários</string>
+    <string name="consultando_empresas">Consultando empresas…</string>
+    <string name="sem_empresas">Nenhuma empresa disponível.</string>
+    <string name="erro_empresas">Não foi possível consultar as empresas. Confira a conexão e a permissão de leitura.</string>
+    <string name="erro_funcionarios">Não foi possível consultar os funcionários.</string>
+    <string name="empresa_invalida">Escolha uma empresa válida.</string>
+    <string name="limpar_campos">Limpar formulário</string>
+    <string name="escolher_imagem">Escolher imagem</string>
+    <string name="esconder_formulario">Ocultar formulário</string>
+    <string name="mostrar_formulario">Mostrar formulário</string>
+    <string name="criar_relatorio">Criar relatório PDF</string>
+    <string name="idade_invalida">Informe uma idade válida.</string>
+    <string name="idade_funcionario">Idade informada: %1$d</string>
+    <string name="permissao_arquivos">Alguns recursos de arquivos exigem permissão. O menu continua disponível.</string>
 </resources>

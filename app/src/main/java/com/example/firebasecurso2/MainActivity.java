@@ -3,7 +3,7 @@ package com.example.firebasecurso2;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
-import androidx.core.app.ActivityCompat;
+import DataBase_Lista_Empresa.DatabaseListaEmpresaActivity;
 
 import android.Manifest;
 import android.content.Intent;
@@ -33,7 +33,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         CardView_DatabaseGravar = findViewById(R.id.Cardview_GravarAlterarExcluir);
         CardViewEmpresas = findViewById(R.id.Cardview_Empresas);
 
-
         CardView_Download.setOnClickListener(this);
         Cardview_upload.setOnClickListener(this);
         CardView_DatabaseLerdados.setOnClickListener(this);
@@ -41,7 +40,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         CardViewEmpresas.setOnClickListener(this);
 
         permissao();
-
 
     }
 //______________________________________ TRATAMENTO DE CLICKS___________________
@@ -60,14 +58,13 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             case  R.id.Cardview_GravarAlterarExcluir:
                 startActivity(new Intent(getBaseContext(), LerGravarExcluirActivity.class));
                 break;
-            case  R.id.Cardview_Empresas:
-
+            case R.id.Cardview_Empresas:
+                startActivity(new Intent(this, DatabaseListaEmpresaActivity.class));
                 break;
 
         }
 
     }
-
 
     // _________________________________________________Permissao do usuario______________________________________________
 
@@ -88,8 +85,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         for (int result : grantResults){
 
             if(result == PackageManager.PERMISSION_DENIED){
-                Toast.makeText(getBaseContext(),"Aceite as permissoes para o app",Toast.LENGTH_LONG).show();
-                finish();
+                Toast.makeText(this, R.string.permissao_arquivos, Toast.LENGTH_LONG).show();
+                break;
             }
 
         }

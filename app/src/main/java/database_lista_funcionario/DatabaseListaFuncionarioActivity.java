@@ -1,21 +1,20 @@
 package database_lista_funcionario;
 
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
+
 import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
+
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Environment;
+
 import android.provider.MediaStore;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.v4.content.FileProvider;
-import android.support.v7.app.AppCompatActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
+import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -31,12 +30,12 @@ import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.target.Target;
-import com.example.mac.firebasecursods.R;
-import com.example.mac.firebasecursods.database_lista_empresa.Empresa;
-import com.example.mac.firebasecursods.util.DialogAlerta;
-import com.example.mac.firebasecursods.util.DialogProgress;
-import com.example.mac.firebasecursods.util.PdfCreator;
-import com.example.mac.firebasecursods.util.Util;
+import com.example.firebasecurso2.R;
+import DataBase_Lista_Empresa.Empresa;
+import Util.DialogAlerta;
+import Util.DialogProgress;
+import androidx.appcompat.app.AlertDialog;
+import Util.Util;
 import com.google.android.gms.tasks.Continuation;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
@@ -45,7 +44,7 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.Query;
+
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -53,8 +52,7 @@ import com.itextpdf.text.Document;
 import com.itextpdf.text.DocumentException;
 import com.itextpdf.text.Element;
 import com.itextpdf.text.Font;
-import com.itextpdf.text.Image;
-import com.itextpdf.text.ListItem;
+
 import com.itextpdf.text.Paragraph;
 import com.itextpdf.text.Rectangle;
 import com.itextpdf.text.pdf.PdfPCell;
@@ -64,7 +62,7 @@ import com.itextpdf.text.pdf.PdfWriter;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileNotFoundException;
+
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -72,7 +70,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DatabaseListaFuncionarioActivity extends AppCompatActivity implements View.OnClickListener, RecyclerView_ListaFuncionario.ClickFuncionario {
-
 
     private LinearLayout linearLayout;
     private ImageView imageView_LimparCampos;
@@ -82,7 +79,6 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
     private Button button_Salvar;
     private ImageView imageView_Galeria;
-
 
     private RecyclerView recyclerView;
     private RecyclerView_ListaFuncionario recyclerView_listaFuncionario;
@@ -101,15 +97,10 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
     private DialogProgress progress;
     private boolean imagem_Selecionada = false;
 
-
-    private boolean firebaseOffline = false;
-
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.database_lista_funcionario_activity);
-
 
         linearLayout = (LinearLayout)findViewById(R.id.linearLayout_Database_Funcionario);
         imageView_LimparCampos = (ImageView)findViewById(R.id.imageView_Database_Funcionario_LimparCampos);
@@ -122,76 +113,36 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
         recyclerView = (RecyclerView)findViewById(R.id.recyclerView_Database_Funcionario_Lista);
 
-
         imageView_LimparCampos.setOnClickListener(this);
         button_Salvar.setOnClickListener(this);
         imageView_Galeria.setOnClickListener(this);
 
-
         database = FirebaseDatabase.getInstance();
         storage = FirebaseStorage.getInstance();
 
-
         empresa = getIntent().getParcelableExtra("empresa");
+        if (empresa == null || empresa.getId() == null || empresa.getNome() == null) {
+            Toast.makeText(this, R.string.empresa_invalida, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        setTitle(empresa.getNome());
 
-
-
-        ativarFirebaseOffline();
         iniciarRecyclerView();
 
-
     }
-
-
-
-
-    private void ativarFirebaseOffline(){
-
-
-        try{
-            if(!firebaseOffline){
-
-                FirebaseDatabase.getInstance().setPersistenceEnabled(true);
-
-                firebaseOffline = true;
-
-            }else{
-
-                //firebase ja estiver funcionando offline
-            }
-
-
-        }catch(Exception e){
-            //erro
-        }
-    }
-
-
-
-
-
-
-
-    //------------------------------------------INICIAR RECYCLER VIEW-----------------------------------------------
-
 
     private void iniciarRecyclerView(){
-
-
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView_listaFuncionario = new RecyclerView_ListaFuncionario(getBaseContext(),funcionarios,this);
         recyclerView.setAdapter(recyclerView_listaFuncionario);
 
-
     }
-
-
 
     //------------------------------------------TRATAMENTO DE CLICKS-----------------------------------------------
     @Override
     public void onClick(View v) {
-
 
         switch (v.getId()){
 
@@ -203,13 +154,11 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
             case R.id.button_Database_Funcionario_Salvar:
 
-
                 buttonSalvar();
 
                 break;
 
             case R.id.imageView_Database_Funcionario_Imagem:
-
 
                 obterImagem_Galeria();
 
@@ -219,23 +168,22 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
     }
 
-
-
     private void buttonSalvar(){
-
-
 
         String nome = editText_Nome.getText().toString();
 
         String idade_String = editText_Idade.getText().toString();
 
+        if(Util.verificar_campos(getBaseContext(),nome,idade_String)){
 
-
-
-        if(Util.verificarCampos(getBaseContext(),nome,idade_String)){
-
-
-            int idade = Integer.parseInt(idade_String);
+            final int idade;
+            try {
+                idade = Integer.parseInt(idade_String);
+                if (idade < 0) throw new NumberFormatException();
+            } catch (NumberFormatException erro) {
+                editText_Idade.setError(getString(R.string.idade_invalida));
+                return;
+            }
 
             if(imagem_Selecionada){
 
@@ -249,36 +197,24 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
         }
 
-
     }
-
-
 
     //-----------------------------------------------MENU-----------------------------------------------
 
-
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-
 
         getMenuInflater().inflate(R.menu.menu_database_lista_funcionario,menu);
 
         return super.onCreateOptionsMenu(menu);
     }
 
-
-
-
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
 
-
-
         switch (item.getItemId()){
 
-
             case R.id.item_esconder_layout:
-
 
                 linearLayout.setVisibility(View.GONE);
 
@@ -290,22 +226,16 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
                 return true;
 
-
             case R.id.item_criar_pdf_funcionarios:
 
-
-
                 itemCriarPdf();
-
 
                 return true;
 
         }
 
-
         return super.onOptionsItemSelected(item);
     }
-
 
     private void itemCriarPdf(){
 
@@ -319,35 +249,21 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
             alerta.show(getSupportFragmentManager(),"1");
         }
 
-
     }
-
-
 
     @Override
     public void click_Funcionario(Funcionario funcionario) {
 
-
-        funcionario.setId_empresa(empresa.getId());
-
-        Intent intent = new Intent(getBaseContext(),DatabaseListaFuncionarioDadosActivity.class);
-
-        intent.putExtra("funcionario",funcionario);
-
-        startActivity(intent);
-
-
+        new AlertDialog.Builder(this)
+                .setTitle(funcionario.getNome())
+                .setMessage(getString(R.string.idade_funcionario, funcionario.getIdade()))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
-
-
-    //---------------------------------------- OBTER IMAGENS ----------------------------------------------------------------
-
 
     private void obterImagem_Galeria(){
 
-
         Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.INTERNAL_CONTENT_URI);
-
 
         startActivityForResult(Intent.createChooser(intent,"Escolha uma Imagem"),0);
 
@@ -355,21 +271,17 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
     //---------------------------------------- REPOSTAS DE COMUNICACAO ----------------------------------------------------------------
 
-
-
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-
         if(resultCode == RESULT_OK){
-
 
             if(requestCode == 0){ // RESPOSTA DA GALERIA
 
-                if (data != null){ // CONTEUDO DA ESCOLHA DA IMAGEM DA GALERIA
+                if (data != null && data.getData() != null){ // CONTEUDO DA ESCOLHA DA IMAGEM DA GALERIA
 
+                    imagem_Selecionada = false;
                     uri_imagem = data.getData();
 
                     Glide.with(getBaseContext()).asBitmap().load(uri_imagem).listener(new RequestListener<Bitmap>() {
@@ -399,41 +311,29 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
         }
     }
 
-
     //----------------------------------------LIMPAR CAMPOS----------------------------------------------------------------
 
-
     private void limparCampos(){
-
 
         editText_Nome.setText("");
         editText_Idade.setText("");
         uri_imagem = null;
         imagem_Selecionada = false;
 
-        imageView_Galeria.setImageResource(R.drawable.ic_galeria_24dp);
-
-
+        imageView_Galeria.setImageResource(R.drawable.ic_galeria);
 
     }
 
-
     //---------------------------------------- SALVAR DADOS----------------------------------------------------------------
 
-
     private void salvarDadosStorage(final String nome, final int idade ){
-
 
         progress = new DialogProgress();
         progress.show(getSupportFragmentManager(),"2");
 
-
-
         StorageReference reference = storage.getReference().child("BD").child("empresas").child(empresa.getNome());
 
         final StorageReference nome_imagem = reference.child("CursoFirebase"+System.currentTimeMillis()+".jpg");
-
-
 
         Glide.with(getBaseContext()).asBitmap().load(uri_imagem).apply(new RequestOptions().override(1024,768))
                 .listener(new RequestListener<Bitmap>() {
@@ -450,14 +350,11 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
                     @Override
                     public boolean onResourceReady(Bitmap resource, Object model, Target<Bitmap> target, DataSource dataSource, boolean isFirstResource) {
 
-
-
                         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 
                         resource.compress(Bitmap.CompressFormat.JPEG,70, bytes);
 
                         ByteArrayInputStream inputStream = new ByteArrayInputStream(bytes.toByteArray());
-
 
                         try {
                             bytes.close();
@@ -465,30 +362,22 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
                             e.printStackTrace();
                         }
 
-
                         UploadTask uploadTask = nome_imagem.putStream(inputStream);
-
-
 
                         uploadTask.continueWithTask(new Continuation<UploadTask.TaskSnapshot, Task<Uri>>(){
 
                             @Override
                             public Task<Uri> then(@NonNull Task<UploadTask.TaskSnapshot> task) throws Exception {
 
-
                                 return nome_imagem.getDownloadUrl();
                             }
 
-
                         }).addOnCompleteListener(new OnCompleteListener<Uri>() {
-
 
                             @Override
                             public void onComplete(@NonNull Task<Uri> task) {
 
-
                                 if(task.isSuccessful()){
-
 
                                     progress.dismiss();
 
@@ -508,37 +397,24 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
                             }
                         });
 
-
-
                         return false;
                     }
                 }).submit();
 
     }
 
-
-
-
-
-
     private void salvarDadosDatabase(String nome, int idade, String urlimagem){
-
-
 
         progress = new DialogProgress();
         progress.show(getSupportFragmentManager(),"2");
 
-
         Funcionario funcionario = new Funcionario(nome,idade,urlimagem);
 
-
         DatabaseReference databaseReference = database.getReference().child("BD").child("Empresas").child(empresa.getId()).child("Funcionarios");
-
 
         databaseReference.push().setValue(funcionario).addOnCompleteListener(new OnCompleteListener<Void>() {
             @Override
             public void onComplete(@NonNull Task<Void> task) {
-
 
                 if(task.isSuccessful()){
 
@@ -550,161 +426,59 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
                     Toast.makeText(getBaseContext(),"Erro ao realizar Upload - Database",Toast.LENGTH_LONG).show();
                     progress.dismiss();
 
-
                 }
 
             }
         });
     }
 
-
     //------------------------------------------GERAR PDF----------------------------------------------------------------
 
-
-    private void gerarPDF() throws DocumentException, FileNotFoundException {
-
-
-
-        File diretorio = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-
-
-        String nome_Arquivo = diretorio.getPath()+"/"+"RelatorioFuncionarios"+System.currentTimeMillis()+".pdf";
-
-
-        File pdf = new File(nome_Arquivo);
-
-
-        OutputStream outputStream =  new FileOutputStream(pdf);
-
-
+    private File gerarPDF(List<Funcionario> dadosAtuais) throws DocumentException, IOException {
+        File diretorio = new File(getCacheDir(), "relatorios");
+        if (!diretorio.isDirectory() && !diretorio.mkdirs()) throw new IOException("Diretório indisponível");
+        File pdf = File.createTempFile("RelatorioFuncionarios", ".pdf", diretorio);
         Document document = new Document();
+        try (OutputStream outputStream = new FileOutputStream(pdf)) {
+            PdfWriter.getInstance(document, outputStream);
+            document.open();
+            Font titulo = new Font(Font.FontFamily.HELVETICA, 20, Font.BOLD);
+            Font texto = new Font(Font.FontFamily.HELVETICA, 14, Font.NORMAL);
+            Paragraph cabecalho = new Paragraph("Relatório de funcionários", titulo);
+            cabecalho.setAlignment(Element.ALIGN_CENTER);
+            document.add(cabecalho);
 
-
-        PdfCreator event = new PdfCreator();
-
-        PdfWriter writer = PdfWriter.getInstance(document,outputStream);
-
-        writer.setBoxSize("box_a", new Rectangle(36,54,559,788));
-        writer.setPageEvent(event);
-
-
-        document.open();
-
-        Font font = new Font(Font.FontFamily.HELVETICA,20,Font.BOLD);
-        Font font_dados = new Font(Font.FontFamily.HELVETICA,20,Font.NORMAL);
-
-
-        Paragraph paragraph = new Paragraph("Relatório de Funcionarios",font);
-
-        paragraph.setAlignment(Element.ALIGN_CENTER);
-        document.add(paragraph);
-
-
-        PdfPTable table = new PdfPTable(2);
-        table.setWidthPercentage(100);
-        table.setSpacingBefore(30f);
-        table.setSpacingAfter(30f);
-
-
-
-        for(Funcionario funcionario: funcionarios){
-
-
-
-            String dados = "Nome: "+funcionario.getNome()+"\n\nIdade: "+funcionario.getIdade();
-
-            PdfPCell cell = new PdfPCell(new Paragraph(dados,font_dados));
-            cell.setPadding(10);
-            cell.setBorder(Rectangle.NO_BORDER);
-            cell.setBorder(PdfPCell.NO_BORDER);
-
-            table.addCell(cell);
-
+            PdfPTable tabela = new PdfPTable(2);
+            tabela.setWidthPercentage(100);
+            tabela.setSpacingBefore(30f);
+            for (Funcionario funcionario : dadosAtuais) {
+                String dados = "Nome: " + funcionario.getNome() + "\nIdade: " + funcionario.getIdade();
+                PdfPCell celula = new PdfPCell(new Paragraph(dados, texto));
+                celula.setPadding(10);
+                celula.setBorder(Rectangle.NO_BORDER);
+                tabela.addCell(celula);
+            }
+            tabela.completeRow();
+            document.add(tabela);
+            document.close();
         }
-
-        document.add(table);
-
-
-
-
-
-        document.close();
-
-        visualizarPDF(pdf);
-
-
+        return pdf;
     }
 
-
-
-
-    private void visualizarPDF(File pdf){
-
-
-        PackageManager packageManager = getPackageManager();
-
-        Intent itent = new Intent(Intent.ACTION_VIEW);
-
-        itent.setType("application/pdf");
-
-        List<ResolveInfo> lista = packageManager.queryIntentActivities(itent,PackageManager.MATCH_DEFAULT_ONLY);
-
-
-        if(lista.size() > 0 ){
-
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-            Uri uri = FileProvider.getUriForFile(getBaseContext(),"com.example.mac.firebasecursods",pdf);
-
-            intent.setDataAndType(uri,"application/pdf");
-
+    private void visualizarPDF(File pdf) {
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", pdf);
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(uri, "application/pdf");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
             startActivity(intent);
-
-        }else{
-
-
-            DialogAlerta dialogAlerta = new DialogAlerta("Erro ao Abrir PDF","Não foi detectado nenhum leitor de PDF no seu Dispositivo.");
-            dialogAlerta.show(getSupportFragmentManager(),"3");
-
-
+        } catch (android.content.ActivityNotFoundException erro) {
+            Toast.makeText(this, "Instale um leitor de PDF para abrir o arquivo.", Toast.LENGTH_LONG).show();
         }
-
-
-
     }
 
-
-
-
-    //---------------------------------------Ouvinte ---------------------------------------------------
-
-
-
-
-    private void ouvinte(){
-
-
-
-       // Query busca1 = database.getReference().child("BD").child("Empresas").child(empresa.getId()).
-         //       child("Funcionarios").orderByChild("nome").equalTo("Flavio Augusto");
-
-     //   Query busca1 = database.getReference().child("BD").child("Empresas").child(empresa.getId()).
-          //      child("Funcionarios").orderByChild("nome").startAt("M");
-
-      //  Query busca1 = database.getReference().child("BD").child("Empresas").child(empresa.getId()).
-           //     child("Funcionarios").orderByChild("idade").startAt(50);
-
-
-       // Query busca1 = database.getReference().child("BD").child("Empresas").child(empresa.getId()).
-               //child("Funcionarios").orderByChild("idade").startAt(34).endAt(58);
-
-       // Query busca1 = database.getReference().child("BD").child("Empresas").child(empresa.getId()).
-               // child("Funcionarios").orderByChild("idade").endAt(77);
-
-
+    private void ouvinte() {
          reference_database = database.getReference().child("BD").child("Empresas").child(empresa.getId()).child("Funcionarios");
-
 
         if(childEventListener == null){
 
@@ -712,17 +486,16 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
                 @Override
                 public void onChildAdded(@NonNull DataSnapshot dataSnapshot, @Nullable String s) {
 
-
                     String key = dataSnapshot.getKey();
 
-                    keys.add(key);
-
                     Funcionario funcionario = dataSnapshot.getValue(Funcionario.class);
+                    if (funcionario == null) return;
 
+                    if (key == null) return;
+                    keys.add(key);
                     funcionario.setId(key);
 
                     funcionarios.add(funcionario);
-
 
                     recyclerView_listaFuncionario.notifyDataSetChanged();
 
@@ -731,42 +504,35 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
                 @Override
                 public void onChildChanged(@NonNull DataSnapshot dataSnapshot, @Nullable String s) {
 
-
                     String key = dataSnapshot.getKey();
 
-
                     int index = keys.indexOf(key);
+                    if (index < 0) return;
 
                     Funcionario funcionario = dataSnapshot.getValue(Funcionario.class);
+                    if (funcionario == null) return;
 
                     funcionario.setId(key);
 
-
                     funcionarios.set(index,funcionario);
 
-
                     recyclerView_listaFuncionario.notifyDataSetChanged();
-
 
                 }
 
                 @Override
                 public void onChildRemoved(@NonNull DataSnapshot dataSnapshot) {
 
-
                     String key = dataSnapshot.getKey();
 
                     int index = keys.indexOf(key);
+                    if (index < 0) return;
 
                     funcionarios.remove(index);
 
                     keys.remove(index);
 
-
                     recyclerView_listaFuncionario.notifyItemRemoved(index);
-                    recyclerView_listaFuncionario.notifyItemChanged(index,funcionarios.size());
-
-
 
                 }
 
@@ -777,22 +543,15 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
                 @Override
                 public void onCancelled(@NonNull DatabaseError databaseError) {
+                    Toast.makeText(DatabaseListaFuncionarioActivity.this, R.string.erro_funcionarios, Toast.LENGTH_LONG).show();
 
                 }
             };
 
-
-
-            //busca1.addChildEventListener(childEventListener);
            reference_database.addChildEventListener(childEventListener);
         }
 
     }
-
-
-
-
-
 
     //--------------------------------------------Ciclos de Vida------------------------------------
 
@@ -800,19 +559,12 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
     protected void onStart() {
         super.onStart();
 
-
-        ouvinte();
+        if (!isFinishing()) ouvinte();
     }
-
-
-
-
-
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-
 
         if(childEventListener != null){
 
@@ -820,48 +572,22 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
         }
     }
 
+    private class GerarPDF extends AsyncTask<Void, Void, File> {
+        private final List<Funcionario> dados = new ArrayList<>(funcionarios);
 
-
-    private class GerarPDF extends AsyncTask<Void, Void, Void>{
-
-
-        private DialogProgress dialogProgress;
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-
-            dialogProgress = new DialogProgress();
-            dialogProgress.show(getSupportFragmentManager(),"2");
-        }
-
-        @Override
-        protected Void doInBackground(Void... voids) {
-
+        @Override protected File doInBackground(Void... params) {
             try {
-                gerarPDF();
-            } catch (DocumentException e) {
-                e.printStackTrace();
-            } catch (FileNotFoundException e) {
-                e.printStackTrace();
+                return gerarPDF(dados);
+            } catch (DocumentException | IOException erro) {
+                return null;
             }
-
-            return null;
         }
 
-
-        @Override
-        protected void onPostExecute(Void aVoid) {
-            super.onPostExecute(aVoid);
-
-            dialogProgress.dismiss();
+        @Override protected void onPostExecute(File pdf) {
+            if (isFinishing() || isChangingConfigurations()) return;
+            if (pdf != null) visualizarPDF(pdf);
+            else Toast.makeText(DatabaseListaFuncionarioActivity.this,
+                    "Não foi possível gerar o relatório.", Toast.LENGTH_LONG).show();
         }
-
-
-
-
     }
-
-
-
 }

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-
+    <item android:id="@+id/item_esconder_layout" android:title="@string/esconder_formulario" />
+    <item android:id="@+id/item_mostrar_layout" android:title="@string/mostrar_formulario" />
+    <item android:id="@+id/item_criar_pdf_funcionarios" android:title="@string/criar_relatorio" />
 </menu>

@@ -3,6 +3,7 @@
     package="com.example.firebasecurso2">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -18,7 +19,11 @@
         <activity android:name="DataBase.DatabaseLerActivity" />
         <activity android:name="storage.StorageUploadActivity" />
         <activity android:name="storage.StorageDownloadActivity" />
-        <activity android:name=".MainActivity">
+        <activity android:name="DataBase_Lista_Empresa.DatabaseListaEmpresaActivity"
+            android:exported="false" android:label="@string/menu_empresas" />
+        <activity android:name="database_lista_funcionario.DatabaseListaFuncionarioActivity"
+            android:exported="false" android:label="@string/funcionarios" />
+        <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
