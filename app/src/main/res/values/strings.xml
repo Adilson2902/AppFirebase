@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">FirebaseCurso2</string>
+    <string name="menu_download">Baixar arquivos</string>
+    <string name="menu_upload">Enviar arquivos</string>
+    <string name="menu_ler">Consultar dados</string>
+    <string name="menu_editar">Gravar, alterar ou excluir dados</string>
+    <string name="menu_empresas">Empresas</string>
 </resources>
