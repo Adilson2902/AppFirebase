@@ -82,7 +82,8 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
     private RecyclerView recyclerView;
     private RecyclerView_ListaFuncionario recyclerView_listaFuncionario;
-    private List<Funcionario> funcionarios = new ArrayList<Funcionario>();
+    private final ListaOrdenada<Funcionario> registros = new ListaOrdenada<>();
+    private final List<Funcionario> funcionarios = registros.dados();
 
     private FirebaseDatabase database;
     private FirebaseStorage storage;
@@ -91,7 +92,7 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
 
     private ChildEventListener childEventListener;
     private DatabaseReference reference_database;
-    private List<String> keys = new ArrayList<String>();
+
 
     private Empresa empresa;
     private DialogProgress progress;
@@ -483,66 +484,42 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
         if(childEventListener == null){
 
             childEventListener = new ChildEventListener() {
-                @Override
-                public void onChildAdded(@NonNull DataSnapshot dataSnapshot, @Nullable String s) {
-
-                    String key = dataSnapshot.getKey();
-
-                    Funcionario funcionario = dataSnapshot.getValue(Funcionario.class);
-                    if (funcionario == null) return;
-
-                    if (key == null) return;
-                    keys.add(key);
-                    funcionario.setId(key);
-
-                    funcionarios.add(funcionario);
-
+                private void atualizar(DataSnapshot snapshot, String anterior) {
+                    if (this != childEventListener || snapshot.getKey() == null) return;
+                    Funcionario valor = snapshot.getValue(Funcionario.class);
+                    if (valor == null) return;
+                    valor.setId(snapshot.getKey());
+                    registros.atualizar(snapshot.getKey(), anterior, valor);
                     recyclerView_listaFuncionario.notifyDataSetChanged();
-
                 }
 
                 @Override
-                public void onChildChanged(@NonNull DataSnapshot dataSnapshot, @Nullable String s) {
+                public void onChildAdded(@NonNull DataSnapshot item, @Nullable String anterior) {
+                    atualizar(item, anterior);
+                }
 
-                    String key = dataSnapshot.getKey();
+                @Override
+                public void onChildChanged(@NonNull DataSnapshot item, @Nullable String anterior) {
+                    atualizar(item, anterior);
+                }
 
-                    int index = keys.indexOf(key);
-                    if (index < 0) return;
+                @Override
+                public void onChildMoved(@NonNull DataSnapshot item, @Nullable String anterior) {
+                    atualizar(item, anterior);
+                }
 
-                    Funcionario funcionario = dataSnapshot.getValue(Funcionario.class);
-                    if (funcionario == null) return;
+                @Override
+                public void onChildRemoved(@NonNull DataSnapshot item) {
+                    if (this != childEventListener) return;
+                    int indice = registros.remover(item.getKey());
+                    if (indice >= 0) recyclerView_listaFuncionario.notifyItemRemoved(indice);
+                }
 
-                    funcionario.setId(key);
-
-                    funcionarios.set(index,funcionario);
-
+                @Override
+                public void onCancelled(@NonNull DatabaseError erro) {
+                    if (this != childEventListener) return;
+                    registros.limpar();
                     recyclerView_listaFuncionario.notifyDataSetChanged();
-
-                }
-
-                @Override
-                public void onChildRemoved(@NonNull DataSnapshot dataSnapshot) {
-
-                    String key = dataSnapshot.getKey();
-
-                    int index = keys.indexOf(key);
-                    if (index < 0) return;
-
-                    funcionarios.remove(index);
-
-                    keys.remove(index);
-
-                    recyclerView_listaFuncionario.notifyItemRemoved(index);
-
-                }
-
-                @Override
-                public void onChildMoved(@NonNull DataSnapshot dataSnapshot, @Nullable String s) {
-
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError databaseError) {
                     Toast.makeText(DatabaseListaFuncionarioActivity.this, R.string.erro_funcionarios, Toast.LENGTH_LONG).show();
 
                 }
@@ -563,13 +540,14 @@ public class DatabaseListaFuncionarioActivity extends AppCompatActivity implemen
     }
 
     @Override
-    protected void onDestroy() {
-        super.onDestroy();
-
-        if(childEventListener != null){
-
-           reference_database.removeEventListener(childEventListener);
+    protected void onStop() {
+        if (childEventListener != null) {
+            reference_database.removeEventListener(childEventListener);
+            childEventListener = null;
+            registros.limpar();
+            recyclerView_listaFuncionario.notifyDataSetChanged();
         }
+        super.onStop();
     }
 
     private class GerarPDF extends AsyncTask<Void, Void, File> {

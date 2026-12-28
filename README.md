@@ -4,6 +4,10 @@
 
 A tela inicial reúne exemplos de leitura, gravação e remoção de registros. Outras telas exploram listas de empresas e funcionários, transferência de arquivos e geração de PDF.
 
+## Sincronização dos funcionários
+
+A tela segue a ordem das chaves recebidas do Firebase. Eventos repetidos atualizam o mesmo registro, inclusive quando ele muda de posição. Ao sair da tela, a atividade desliga o ouvinte e esvazia a lista. Ao retornar, ela refaz a assinatura. O teste `ListaOrdenadaTest` cobre o comportamento da coleção sem conexão externa.
+
 ## Por onde começar
 
 - [app/src/main/java/com/example/firebasecurso2/MainActivity.java](./app/src/main/java/com/example/firebasecurso2/MainActivity.java)
